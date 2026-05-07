@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>คำนวณต้นทุนสินค้า</title>
+
+<style>
+    body{
+        font-family: Arial, sans-serif;
+        background:#f5f5f5;
+        padding:20px;
+    }
+
+    .container{
+        max-width:600px;
+        margin:auto;
+        background:white;
+        padding:25px;
+        border-radius:16px;
+        box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    h1{
+        text-align:center;
+        margin-bottom:25px;
+    }
+
+    .input-group{
+        margin-bottom:16px;
+    }
+
+    label{
+        display:block;
+        margin-bottom:6px;
+        font-weight:bold;
+    }
+
+    input{
+        width:100%;
+        padding:10px;
+        border:1px solid #ccc;
+        border-radius:8px;
+        font-size:16px;
+        box-sizing:border-box;
+    }
+
+    button{
+        width:100%;
+        padding:14px;
+        background:#000;
+        color:white;
+        border:none;
+        border-radius:10px;
+        font-size:18px;
+        cursor:pointer;
+        margin-top:10px;
+    }
+
+    button:hover{
+        opacity:0.9;
+    }
+
+    .result{
+        margin-top:25px;
+        background:#fafafa;
+        padding:20px;
+        border-radius:12px;
+        line-height:1.8;
+    }
+
+    .warning{
+        margin-top:15px;
+        color:#c0392b;
+        font-size:14px;
+        font-weight:bold;
+    }
+
+    .highlight{
+        font-size:22px;
+        font-weight:bold;
+        color:#27ae60;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>คำนวณต้นทุน & ราคาขาย เสื้อผ้า rinrinry ขายทุกอย่าง</h1>
+
+    <div class="input-group">
+        <label>จำนวนผ้าที่ใช้ (หลา)</label>
+        <input type="number" id="fabricYard" placeholder="เช่น 2">
+    </div>
+
+    <div class="input-group">
+        <label>ราคาผ้า (บาท)</label>
+        <input type="number" id="fabricPrice" placeholder="เช่น 120">
+    </div>
+
+    <div class="input-group">
+        <label>ค่าเย็บผ้า (บาท)</label>
+        <input type="number" id="sewingPrice" placeholder="เช่น 80">
+    </div>
+
+    <button onclick="calculateCost()">คำนวณ</button>
+
+    <div class="result" id="result" style="display:none;">
+        <div>ต้นทุนผ้า: <span id="fabricCost"></span> บาท</div>
+        <div>ค่าเย็บ: <span id="sewingCost"></span> บาท</div>
+
+        <hr>
+
+        <div>ค่าเจาะรังดุม: 10 บาท</div>
+        <div>ค่าช่างตัด: 10 บาท</div>
+        <div>ค่ารีด QC แพ็ค: 10 บาท</div>
+
+        <hr>
+
+        <div>ต้นทุนรวมก่อน GP: <span id="baseCost"></span> บาท</div>
+
+        <div>ราคาขายแนะนำ TikTok (รวม GP 15% + Affiliate 6%): 
+            <span class="highlight" id="tiktokPrice"></span> บาท
+        </div>
+
+        <div>ราคาขายแนะนำ Shopee (รวม GP 15%): 
+            <span class="highlight" id="shopeePrice"></span> บาท
+        </div>
+
+        <div class="warning">
+            * ยังไม่รวมค่ากระดุม, ยางยืด, ค่าขนส่ง และต้นทุนแฝงอื่นๆ
+        </div>
+    </div>
+
+</div>
+
+<script>
+
+function calculateCost(){
+
+    const fabricYard = parseFloat(document.getElementById('fabricYard').value) || 0;
+    const fabricPrice = parseFloat(document.getElementById('fabricPrice').value) || 0;
+    const sewingPrice = parseFloat(document.getElementById('sewingPrice').value) || 0;
+
+    // ค่าคงที่
+    const buttonHole = 10;
+    const cutter = 10;
+    const qcPack = 10;
+
+    // GP
+    const tiktokGP = 0.15;
+    const shopeeGP = 0.15;
+    const affiliate = 0.06;
+
+    // ต้นทุนผ้า
+    const fabricCost = fabricYard * fabricPrice;
+
+    // ต้นทุนรวม
+    const baseCost = fabricCost + sewingPrice + buttonHole + cutter + qcPack;
+
+    // ราคาขายที่ควรตั้ง
+    // TikTok = หัก GP + affiliate
+    const tiktokSellPrice = baseCost / (1 - (tiktokGP + affiliate));
+
+    // Shopee = หัก GP
+    const shopeeSellPrice = baseCost / (1 - shopeeGP);
+
+    // แสดงผล
+    document.getElementById('fabricCost').innerText = fabricCost.toFixed(2);
+    document.getElementById('sewingCost').innerText = sewingPrice.toFixed(2);
+    document.getElementById('baseCost').innerText = baseCost.toFixed(2);
+
+    document.getElementById('tiktokPrice').innerText =
+        Math.ceil(tiktokSellPrice).toLocaleString();
+
+    document.getElementById('shopeePrice').innerText =
+        Math.ceil(shopeeSellPrice).toLocaleString();
+
+    document.getElementById('result').style.display = 'block';
+}
+
+</script>
+
+</body>
+</html>
