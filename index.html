@@ -13,7 +13,7 @@
     }
 
     .container{
-        max-width:600px;
+        max-width:650px;
         margin:auto;
         background:white;
         padding:25px;
@@ -66,7 +66,7 @@
         background:#fafafa;
         padding:20px;
         border-radius:12px;
-        line-height:1.8;
+        line-height:2;
     }
 
     .warning{
@@ -81,6 +81,12 @@
         font-weight:bold;
         color:#27ae60;
     }
+
+    .sub-title{
+        margin-top:20px;
+        font-size:18px;
+        font-weight:bold;
+    }
 </style>
 </head>
 
@@ -88,7 +94,7 @@
 
 <div class="container">
 
-    <h1>คำนวณต้นทุน & ราคาขาย เสื้อผ้า rinrinry ขายทุกอย่าง</h1>
+    <h1>คำนวณต้นทุน & ราคาขาย เสื้อผ้า RINRINRY ขายทุกอย่าง</h1>
 
     <div class="input-group">
         <label>จำนวนผ้าที่ใช้ (หลา)</label>
@@ -96,7 +102,7 @@
     </div>
 
     <div class="input-group">
-        <label>ราคาผ้า (บาท)</label>
+        <label>ราคาผ้า / หลา (บาท)</label>
         <input type="number" id="fabricPrice" placeholder="เช่น 120">
     </div>
 
@@ -105,9 +111,27 @@
         <input type="number" id="sewingPrice" placeholder="เช่น 80">
     </div>
 
+    <div class="sub-title">ตั้งค่า GP และ Affiliate (**ไม่ใส่เว้นว่างไว้ = ใช้ค่าเริ่มต้น)</div>
+
+    <div class="input-group">
+        <label>GP TikTok (%)</label>
+        <input type="number" id="tiktokGP" placeholder="ค่าเริ่มต้น 15">
+    </div>
+
+    <div class="input-group">
+        <label>GP Shopee (%)</label>
+        <input type="number" id="shopeeGP" placeholder="ค่าเริ่มต้น 15">
+    </div>
+
+    <div class="input-group">
+        <label>Affiliate (%)</label>
+        <input type="number" id="affiliate" placeholder="ค่าเริ่มต้น 6">
+    </div>
+
     <button onclick="calculateCost()">คำนวณ</button>
 
     <div class="result" id="result" style="display:none;">
+
         <div>ต้นทุนผ้า: <span id="fabricCost"></span> บาท</div>
         <div>ค่าเย็บ: <span id="sewingCost"></span> บาท</div>
 
@@ -119,19 +143,41 @@
 
         <hr>
 
-        <div>ต้นทุนรวมก่อน GP: <span id="baseCost"></span> บาท</div>
-
-        <div>ราคาขายแนะนำ TikTok (รวม GP 15% + Affiliate 6%): 
-            <span class="highlight" id="tiktokPrice"></span> บาท
+        <div>
+            ต้นทุนรวมก่อน GP:
+            <span class="highlight" id="baseCost"></span> บาท
         </div>
 
-        <div>ราคาขายแนะนำ Shopee (รวม GP 15%): 
+        <hr>
+
+        <div>
+            ราคาขายแนะนำ TikTok
+            (รวม GP <span id="showTikTokGP1"></span>%):
+            <span class="highlight" id="tiktokOnlyPrice"></span> บาท
+        </div>
+
+        <div>
+            ราคาขายแนะนำ TikTok
+            (รวม GP <span id="showTikTokGP2"></span>% + Affiliate <span id="showAffiliate1"></span>%):
+            <span class="highlight" id="tiktokAffiliatePrice"></span> บาท
+        </div>
+
+        <div>
+            ราคาขายแนะนำ Shopee
+            (รวม GP <span id="showShopeeGP"></span>%):
             <span class="highlight" id="shopeePrice"></span> บาท
+        </div>
+
+        <div>
+            ราคาขายแนะนำ Shopee
+            (รวม GP <span id="showShopeeGP2"></span>% + Affiliate <span id="showAffiliate2"></span>%):
+            <span class="highlight" id="shopeeAffiliatePrice"></span> บาท
         </div>
 
         <div class="warning">
             * ยังไม่รวมค่ากระดุม, ยางยืด, ค่าขนส่ง และต้นทุนแฝงอื่นๆ
         </div>
+
     </div>
 
 </div>
@@ -140,43 +186,110 @@
 
 function calculateCost(){
 
-    const fabricYard = parseFloat(document.getElementById('fabricYard').value) || 0;
-    const fabricPrice = parseFloat(document.getElementById('fabricPrice').value) || 0;
-    const sewingPrice = parseFloat(document.getElementById('sewingPrice').value) || 0;
+    const fabricYard =
+        parseFloat(document.getElementById('fabricYard').value) || 0;
+
+    const fabricPrice =
+        parseFloat(document.getElementById('fabricPrice').value) || 0;
+
+    const sewingPrice =
+        parseFloat(document.getElementById('sewingPrice').value) || 0;
+
+    // ค่า GP และ Affiliate
+    // ถ้าไม่กรอก ใช้ค่า default
+
+    const tiktokGP =
+        (parseFloat(document.getElementById('tiktokGP').value) || 15) / 100;
+
+    const shopeeGP =
+        (parseFloat(document.getElementById('shopeeGP').value) || 15) / 100;
+
+    const affiliate =
+        (parseFloat(document.getElementById('affiliate').value) || 6) / 100;
 
     // ค่าคงที่
+
     const buttonHole = 10;
     const cutter = 10;
     const qcPack = 10;
 
-    // GP
-    const tiktokGP = 0.15;
-    const shopeeGP = 0.15;
-    const affiliate = 0.06;
-
     // ต้นทุนผ้า
+
     const fabricCost = fabricYard * fabricPrice;
 
     // ต้นทุนรวม
-    const baseCost = fabricCost + sewingPrice + buttonHole + cutter + qcPack;
 
-    // ราคาขายที่ควรตั้ง
-    // TikTok = หัก GP + affiliate
-    const tiktokSellPrice = baseCost / (1 - (tiktokGP + affiliate));
+    const baseCost =
+        fabricCost +
+        sewingPrice +
+        buttonHole +
+        cutter +
+        qcPack;
 
-    // Shopee = หัก GP
-    const shopeeSellPrice = baseCost / (1 - shopeeGP);
+    // ราคาขาย
 
-    // แสดงผล
-    document.getElementById('fabricCost').innerText = fabricCost.toFixed(2);
-    document.getElementById('sewingCost').innerText = sewingPrice.toFixed(2);
-    document.getElementById('baseCost').innerText = baseCost.toFixed(2);
+    // TikTok GP อย่างเดียว
+    const tiktokOnlyPrice =
+        baseCost / (1 - tiktokGP);
 
-    document.getElementById('tiktokPrice').innerText =
-        Math.ceil(tiktokSellPrice).toLocaleString();
+    // TikTok GP + Affiliate
+    const tiktokAffiliatePrice =
+        baseCost / (1 - (tiktokGP + affiliate));
+
+    // Shopee GP อย่างเดียว
+    const shopeePrice =
+        baseCost / (1 - shopeeGP);
+
+    // Shopee GP + Affiliate
+    const shopeeAffiliatePrice =
+        baseCost / (1 - (shopeeGP + affiliate));
+
+    // แสดงต้นทุน
+
+    document.getElementById('fabricCost').innerText =
+        fabricCost.toFixed(2);
+
+    document.getElementById('sewingCost').innerText =
+        sewingPrice.toFixed(2);
+
+    document.getElementById('baseCost').innerText =
+        baseCost.toFixed(2);
+
+    // แสดง %
+
+    document.getElementById('showTikTokGP1').innerText =
+        tiktokGP * 100;
+
+    document.getElementById('showTikTokGP2').innerText =
+        tiktokGP * 100;
+
+    document.getElementById('showShopeeGP').innerText =
+        shopeeGP * 100;
+
+    document.getElementById('showShopeeGP2').innerText =
+        shopeeGP * 100;
+
+    document.getElementById('showAffiliate1').innerText =
+        affiliate * 100;
+
+    document.getElementById('showAffiliate2').innerText =
+        affiliate * 100;
+
+    // แสดงราคาขาย
+
+    document.getElementById('tiktokOnlyPrice').innerText =
+        Math.ceil(tiktokOnlyPrice).toLocaleString();
+
+    document.getElementById('tiktokAffiliatePrice').innerText =
+        Math.ceil(tiktokAffiliatePrice).toLocaleString();
 
     document.getElementById('shopeePrice').innerText =
-        Math.ceil(shopeeSellPrice).toLocaleString();
+        Math.ceil(shopeePrice).toLocaleString();
+
+    document.getElementById('shopeeAffiliatePrice').innerText =
+        Math.ceil(shopeeAffiliatePrice).toLocaleString();
+
+    // แสดงผล
 
     document.getElementById('result').style.display = 'block';
 }
